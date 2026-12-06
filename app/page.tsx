@@ -166,7 +166,7 @@ export default function HomePage() {
                           未回礼 {stats.pendingCount}
                         </p>
                       </div>
-                      <div className="flex flex-wrap gap-2">
+                      <div className="action-row flex w-full flex-wrap gap-2 sm:w-auto">
                         <Link
                           href={`/ledgers/${ledger.id}`}
                           className="btn btn-primary"

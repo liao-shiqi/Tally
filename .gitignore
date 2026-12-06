@@ -22,6 +22,7 @@
 /public/workbox-*.js.map
 /public/swe-worker-*.js
 /public/swe-worker-*.js.map
+/public/fallback-*.js
 
 # production
 /build
@@ -56,3 +57,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Tencent Cloud EdgeOne
+.edgeone/*
+.tef_dist/*

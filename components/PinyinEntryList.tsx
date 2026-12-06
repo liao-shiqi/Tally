@@ -53,7 +53,7 @@ export function PinyinEntryList({
                     {entry.note ? ` · ${entry.note}` : ""}
                   </div>
                 </div>
-                <div className="flex flex-wrap gap-2">
+                <div className="action-row flex w-full flex-wrap gap-2 sm:w-auto">
                   <button
                     type="button"
                     className="btn btn-ghost"

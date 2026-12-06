@@ -12,12 +12,18 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
-      <div>
-        <h1 className="m-0 text-2xl font-semibold tracking-tight">{title}</h1>
-        {subtitle ? <p className="muted mt-1 mb-0 text-sm">{subtitle}</p> : null}
+    <div className="page-header mb-4 flex flex-wrap items-start justify-between gap-2.5 sm:mb-5 sm:gap-3">
+      <div className="min-w-0 flex-1">
+        <h1 className="page-title m-0 font-semibold tracking-tight">{title}</h1>
+        {subtitle ? (
+          <p className="muted mt-1 mb-0 text-sm leading-snug">{subtitle}</p>
+        ) : null}
       </div>
-      {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
+      {actions ? (
+        <div className="page-header-actions flex w-full flex-wrap gap-2 sm:w-auto">
+          {actions}
+        </div>
+      ) : null}
     </div>
   );
 }
