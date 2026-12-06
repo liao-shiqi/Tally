@@ -15,7 +15,7 @@ import {
   getSessionUser,
   updateEntry,
 } from "@/lib/api";
-import { exportEntriesExcel, exportEntriesPdf } from "@/lib/export";
+import { exportEntriesExcel } from "@/lib/export";
 import { computeStats, formatMoney, fuzzyMatchName } from "@/lib/format";
 import type { Entry, EntryInput, Ledger } from "@/types";
 
@@ -57,7 +57,10 @@ export default function LedgerDetailPage() {
   }, [reload]);
 
   const filtered = useMemo(
-    () => entries.filter((e) => fuzzyMatchName(e.person_name, query)),
+    () =>
+      entries.filter((e) =>
+        fuzzyMatchName(e.person_name, query, e.name_pinyin)
+      ),
     [entries, query]
   );
   const stats = useMemo(() => computeStats(entries), [entries]);
@@ -129,12 +132,12 @@ export default function LedgerDetailPage() {
     <main className="app-shell">
       <AppNav />
       <div
-        className="mb-4 h-2 rounded-full"
+        className="ledger-stripe mb-4"
         style={{ background: ledger.color }}
       />
       <PageHeader
         title={ledger.name}
-        subtitle={`${ledger.type_tag} · 本内搜索、拼音分组与导出`}
+        subtitle={`${ledger.type_tag} · 本内搜索、拼音分组与 Excel 导出`}
         actions={
           <>
             <button
@@ -155,15 +158,6 @@ export default function LedgerDetailPage() {
               }
             >
               导出 Excel
-            </button>
-            <button
-              type="button"
-              className="btn btn-ghost"
-              onClick={() =>
-                exportEntriesPdf(`${ledger.name}.pdf`, ledger.name, entries)
-              }
-            >
-              导出 PDF
             </button>
           </>
         }

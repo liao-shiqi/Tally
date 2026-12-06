@@ -66,8 +66,10 @@ export function StatCards({
     <div className="stat-grid mb-4">
       {items.map((item) => (
         <div key={item.label} className="card p-4">
-          <div className="muted text-xs">{item.label}</div>
-          <div className="mt-1 text-lg font-semibold">{item.value}</div>
+          <div className="muted text-xs tracking-wide">{item.label}</div>
+          <div className="mt-1.5 text-lg font-semibold leading-snug">
+            {item.value}
+          </div>
         </div>
       ))}
     </div>

@@ -4,22 +4,32 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AppNav } from "@/components/AppNav";
 import { PageHeader } from "@/components/ui";
 import { changePassword, getSessionUser, logoutUser } from "@/lib/auth";
-import { buildBackup, restoreBackup } from "@/lib/api";
+import {
+  buildBackup,
+  clearAllLedgersAndEntries,
+  fetchEntries,
+  fetchLedgers,
+  restoreBackup,
+} from "@/lib/api";
 import { downloadJsonBackup } from "@/lib/export";
-import type { BackupPayload } from "@/types";
+import type { BackupPayload, Entry, Ledger } from "@/types";
 
 export default function SettingsPage() {
   const [username, setUsername] = useState("");
   const [userId, setUserId] = useState<string | null>(null);
+  const [ledgers, setLedgers] = useState<Ledger[]>([]);
+  const [entries, setEntries] = useState<Entry[]>([]);
   const [password, setPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [syncMsg, setSyncMsg] = useState("");
+  const [clearMsg, setClearMsg] = useState("");
+  const [clearing, setClearing] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const loadUser = useCallback(() => {
+  const loadUser = useCallback(async () => {
     const user = getSessionUser();
     if (!user) {
       window.location.href = "/login";
@@ -27,10 +37,16 @@ export default function SettingsPage() {
     }
     setUserId(user.id);
     setUsername(user.username);
+    const [ls, es] = await Promise.all([
+      fetchLedgers(user.id),
+      fetchEntries(user.id),
+    ]);
+    setLedgers(ls);
+    setEntries(es);
   }, []);
 
   useEffect(() => {
-    loadUser();
+    void loadUser();
   }, [loadUser]);
 
   async function handleChangePassword(e: React.FormEvent) {
@@ -88,10 +104,35 @@ export default function SettingsPage() {
     window.location.href = "/login";
   }
 
+  async function handleClearAll() {
+    if (!userId) return;
+    setClearMsg("");
+    const ok = window.confirm(
+      "确定要清除当前账号下的全部礼金本和账目吗？\n\n删除后无法恢复，请确认已备份。"
+    );
+    if (!ok) return;
+    const okAgain = window.confirm(
+      "再次确认：将永久删除全部账目数据，且无法恢复。是否继续？"
+    );
+    if (!okAgain) return;
+
+    setClearing(true);
+    try {
+      await clearAllLedgersAndEntries(userId);
+      setLedgers([]);
+      setEntries([]);
+      setClearMsg("已清除全部礼金本与账目");
+    } catch (err) {
+      setClearMsg(err instanceof Error ? err.message : "清除失败");
+    } finally {
+      setClearing(false);
+    }
+  }
+
   return (
     <main className="app-shell">
       <AppNav />
-      <PageHeader title="设置" subtitle="账号安全与本地备份恢复" />
+      <PageHeader title="设置" subtitle="账号安全与本地备份" />
 
       <section className="card mb-4 p-5">
         <h2 className="mt-0 text-lg">账号</h2>
@@ -167,6 +208,32 @@ export default function SettingsPage() {
           />
         </div>
         {syncMsg ? <p className="mt-3 mb-0 text-sm text-[var(--ok)]">{syncMsg}</p> : null}
+      </section>
+
+      <section className="card mb-4 p-5">
+        <h2 className="mt-0 text-lg">危险操作</h2>
+        <p className="muted text-sm">
+          一键清除当前账号下的全部礼金本与账目。删除后无法恢复，建议先下载备份。
+        </p>
+        <button
+          type="button"
+          className="btn btn-danger mt-4"
+          disabled={clearing || (ledgers.length === 0 && entries.length === 0)}
+          onClick={() => void handleClearAll()}
+        >
+          {clearing ? "清除中…" : "一键清除全部账目"}
+        </button>
+        {clearMsg ? (
+          <p
+            className={`mt-3 mb-0 text-sm ${
+              clearMsg.includes("已清除")
+                ? "text-[var(--ok)]"
+                : "text-[var(--danger)]"
+            }`}
+          >
+            {clearMsg}
+          </p>
+        ) : null}
       </section>
 
       <button type="button" className="btn btn-danger" onClick={handleLogout}>

@@ -36,12 +36,22 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files
+# env files / secrets
 .env*.local
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+*credentials*.json
+*secret*
 
 # vercel
 .vercel
+
+# local leftovers
+.next-old*
+.next-*
 
 # typescript
 *.tsbuildinfo

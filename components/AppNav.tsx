@@ -4,18 +4,19 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const links = [
-  { href: "/", label: "礼金本" },
-  { href: "/search", label: "全局搜索" },
-  { href: "/stats", label: "全部统计" },
+  { href: "/", label: "首页" },
+  { href: "/stats", label: "统计" },
+  { href: "/import", label: "导入" },
+  { href: "/help", label: "说明" },
   { href: "/settings", label: "设置" },
 ];
 
 export function AppNav() {
   const pathname = usePathname();
   return (
-    <nav className="mb-5 flex flex-wrap items-center gap-2">
-      <Link href="/" className="mr-2 text-lg font-semibold tracking-tight">
-        Tally
+    <nav className="nav-shell">
+      <Link href="/" className="brand-mark">
+        礼金本
       </Link>
       {links.map((link) => {
         const active =

@@ -2,9 +2,9 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Tally 宴席礼金本",
-    short_name: "Tally礼金本",
-    description: "宴席礼金记账：多礼金本、搜索、统计与导出，数据保存在本机",
+    name: "礼金本",
+    short_name: "礼金本",
+    description: "礼金本：多礼金本、搜索、统计与导出，数据保存在本机",
     start_url: "/",
     scope: "/",
     display: "standalone",

@@ -3,6 +3,10 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { AppNav } from "@/components/AppNav";
+import {
+  GlobalSearchBox,
+  GlobalSearchResults,
+} from "@/components/GlobalSearchResults";
 import { InstallHint } from "@/components/InstallHint";
 import { LedgerForm } from "@/components/LedgerForm";
 import { ColorDot, EmptyState, Modal, PageHeader } from "@/components/ui";
@@ -26,6 +30,7 @@ export default function HomePage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Ledger | null>(null);
   const [saving, setSaving] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
 
   const reload = useCallback(async () => {
     try {
@@ -65,8 +70,6 @@ export default function HomePage() {
       setModalOpen(false);
       setEditing(null);
       await reload();
-    } catch (err) {
-      alert(err instanceof Error ? err.message : "保存失败");
     } finally {
       setSaving(false);
     }
@@ -82,89 +85,119 @@ export default function HomePage() {
     }
   }
 
+  const searching = Boolean(searchQuery.trim());
+
   return (
     <main className="app-shell">
       <AppNav />
       <InstallHint />
-      <PageHeader
-        title="我的礼金本"
-        subtitle="为不同宴席创建独立账本，颜色与类型一目了然（数据保存在本机）"
-        actions={
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={() => {
-              setEditing(null);
-              setModalOpen(true);
-            }}
-          >
-            创建礼金本
-          </button>
-        }
-      />
 
-      {error ? (
-        <div className="card mb-4 border-[var(--danger)] p-4 text-sm text-[var(--danger)]">
-          {error}
-        </div>
-      ) : null}
+      <GlobalSearchBox query={searchQuery} onChange={setSearchQuery} />
 
-      {loading ? (
-        <EmptyState text="加载中…" />
-      ) : ledgers.length === 0 ? (
-        <EmptyState text="还没有礼金本，点击右上角创建第一个。" />
+      {searching ? (
+        loading ? (
+          <EmptyState text="加载中…" />
+        ) : (
+          <GlobalSearchResults
+            query={searchQuery}
+            ledgers={ledgers}
+            entries={entries}
+          />
+        )
       ) : (
-        <div className="grid gap-3">
-          {ledgers.map((ledger) => {
-            const ledgerEntries = entries.filter((e) => e.ledger_id === ledger.id);
-            const stats = computeStats(ledgerEntries);
-            return (
-              <div key={ledger.id} className="card overflow-hidden">
-                <div
-                  className="h-1.5 w-full"
-                  style={{ background: ledger.color }}
-                />
-                <div className="flex flex-wrap items-start justify-between gap-3 p-4">
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <ColorDot color={ledger.color} />
-                      <Link href={`/ledgers/${ledger.id}`} className="text-lg font-semibold">
-                        {ledger.name}
-                      </Link>
-                      <span className="chip">{ledger.type_tag}</span>
+        <>
+          <PageHeader
+            title="我的礼金本"
+            subtitle="数据保存在本机 · Excel 导入请到「导入」页"
+            actions={
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => {
+                  setEditing(null);
+                  setModalOpen(true);
+                }}
+              >
+                创建礼金本
+              </button>
+            }
+          />
+
+          {error ? (
+            <div className="card mb-4 border-[var(--danger)] p-4 text-sm text-[var(--danger)]">
+              {error}
+            </div>
+          ) : null}
+
+          {loading ? (
+            <EmptyState text="加载中…" />
+          ) : ledgers.length === 0 ? (
+            <EmptyState text="还没有礼金本，点击右上角创建第一个。" />
+          ) : (
+            <div className="grid gap-3">
+              {ledgers.map((ledger) => {
+                const ledgerEntries = entries.filter(
+                  (e) => e.ledger_id === ledger.id
+                );
+                const stats = computeStats(ledgerEntries);
+                return (
+                  <div
+                    key={ledger.id}
+                    className="card overflow-hidden transition hover:-translate-y-0.5"
+                  >
+                    <div
+                      className="ledger-stripe"
+                      style={{ background: ledger.color }}
+                    />
+                    <div className="flex flex-wrap items-start justify-between gap-3 p-4">
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <ColorDot color={ledger.color} />
+                          <Link
+                            href={`/ledgers/${ledger.id}`}
+                            className="text-lg font-semibold"
+                          >
+                            {ledger.name}
+                          </Link>
+                          <span className="chip">{ledger.type_tag}</span>
+                        </div>
+                        <p className="muted mt-2 mb-0 text-sm">
+                          {stats.totalCount} 笔 · {formatMoney(stats.totalAmount)} ·
+                          未回礼 {stats.pendingCount}
+                        </p>
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        <Link
+                          href={`/ledgers/${ledger.id}`}
+                          className="btn btn-primary"
+                        >
+                          进入
+                        </Link>
+                        <button
+                          type="button"
+                          className="btn btn-ghost"
+                          onClick={() => {
+                            setEditing(ledger);
+                            setModalOpen(true);
+                          }}
+                        >
+                          编辑
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-danger"
+                          onClick={() => handleDelete(ledger)}
+                        >
+                          删除
+                        </button>
+                      </div>
                     </div>
-                    <p className="muted mt-2 mb-0 text-sm">
-                      {stats.totalCount} 笔 · {formatMoney(stats.totalAmount)} · 未回礼{" "}
-                      {stats.pendingCount}
-                    </p>
                   </div>
-                  <div className="flex flex-wrap gap-2">
-                    <Link href={`/ledgers/${ledger.id}`} className="btn btn-primary">
-                      进入
-                    </Link>
-                    <button
-                      type="button"
-                      className="btn btn-ghost"
-                      onClick={() => {
-                        setEditing(ledger);
-                        setModalOpen(true);
-                      }}
-                    >
-                      编辑
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-danger"
-                      onClick={() => handleDelete(ledger)}
-                    >
-                      删除
-                    </button>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+                );
+              })}
+            </div>
+          )}
+        </>
       )}
 
       <Modal

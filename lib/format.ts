@@ -1,3 +1,4 @@
+import { getNamePinyin } from "@/lib/pinyin";
 import type { Entry, Stats } from "@/types";
 
 export function formatMoney(amount: number | null | undefined): string {
@@ -67,8 +68,27 @@ export function groupEntriesByInitial(entries: Entry[]): Record<string, Entry[]>
   return groups;
 }
 
-export function fuzzyMatchName(name: string, query: string): boolean {
+/** 姓名模糊匹配：支持汉字子串、全拼、去空格拼音、首字母（如 zs） */
+export function fuzzyMatchName(
+  name: string,
+  query: string,
+  namePinyin?: string
+): boolean {
   const q = query.trim().toLowerCase();
   if (!q) return true;
-  return name.toLowerCase().includes(q);
+  if (name.toLowerCase().includes(q)) return true;
+
+  const pySource = (namePinyin || "").trim() || getNamePinyin(name);
+  if (!pySource) return false;
+
+  const py = pySource.toLowerCase().trim();
+  const pyCompact = py.replace(/\s+/g, "");
+  const qCompact = q.replace(/\s+/g, "");
+  if (py.includes(q) || pyCompact.includes(qCompact)) return true;
+
+  const initials = py
+    .split(/\s+/)
+    .map((part) => part[0] || "")
+    .join("");
+  return initials.includes(qCompact);
 }

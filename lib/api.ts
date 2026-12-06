@@ -19,15 +19,43 @@ export async function fetchLedgers(userId: string): Promise<Ledger[]> {
 export async function fetchEntries(userId: string): Promise<Entry[]> {
   const list = await getLocalDb().entries.where("user_id").equals(userId).toArray();
   return list
-    .map((e) => ({
-      ...e,
-      amount: Number(e.amount),
-      return_amount:
-        e.return_amount === null || e.return_amount === undefined
-          ? null
-          : Number(e.return_amount),
-    }))
+    .map((e) => {
+      const person = (e.person_name || "").trim();
+      const name_pinyin = (e.name_pinyin || "").trim() || getNamePinyin(person);
+      const name_initial =
+        (e.name_initial || "").trim() && e.name_initial !== "#"
+          ? e.name_initial
+          : getNameInitial(person);
+      return {
+        ...e,
+        person_name: person || e.person_name,
+        name_pinyin,
+        name_initial,
+        amount: Number(e.amount),
+        return_amount:
+          e.return_amount === null || e.return_amount === undefined
+            ? null
+            : Number(e.return_amount),
+      };
+    })
     .sort((a, b) => b.updated_at.localeCompare(a.updated_at));
+}
+
+async function assertUniqueLedgerName(
+  userId: string,
+  name: string,
+  excludeId?: string
+) {
+  const trimmed = name.trim();
+  const list = await getLocalDb().ledgers.where("user_id").equals(userId).toArray();
+  const duplicated = list.find(
+    (l) => l.name.trim() === trimmed && l.id !== excludeId
+  );
+  if (duplicated) {
+    throw new Error(
+      `礼金本名称「${trimmed}」已存在，无法创建或保存。请更换为不重复的名称。`
+    );
+  }
 }
 
 export async function createLedger(
@@ -35,6 +63,7 @@ export async function createLedger(
   input: LedgerInput
 ): Promise<Ledger> {
   await requireUser();
+  await assertUniqueLedgerName(userId, input.name);
   const now = new Date().toISOString();
   const ledger: Ledger = {
     id: crypto.randomUUID(),
@@ -54,6 +83,7 @@ export async function updateLedger(id: string, input: LedgerInput): Promise<void
   const db = getLocalDb();
   const existing = await db.ledgers.get(id);
   if (!existing) throw new Error("礼金本不存在");
+  await assertUniqueLedgerName(existing.user_id, input.name, id);
   await db.ledgers.put({
     ...existing,
     name: input.name.trim(),
@@ -69,6 +99,16 @@ export async function deleteLedger(id: string): Promise<void> {
   await db.transaction("rw", db.ledgers, db.entries, async () => {
     await db.ledgers.delete(id);
     await db.entries.where("ledger_id").equals(id).delete();
+  });
+}
+
+/** 清空当前用户全部礼金本与账目，不可恢复 */
+export async function clearAllLedgersAndEntries(userId: string): Promise<void> {
+  await requireUser();
+  const db = getLocalDb();
+  await db.transaction("rw", db.ledgers, db.entries, async () => {
+    await db.entries.where("user_id").equals(userId).delete();
+    await db.ledgers.where("user_id").equals(userId).delete();
   });
 }
 

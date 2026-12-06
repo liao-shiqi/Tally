@@ -36,6 +36,12 @@ export function EntryForm({
   const [returnNote, setReturnNote] = useState(initial?.return_note || "");
   const [error, setError] = useState("");
 
+  // 导入等来源可能带自定义关系，需保留在下拉选项中，否则编辑时会丢值
+  const relationOptions =
+    relation && !(RELATION_OPTIONS as readonly string[]).includes(relation)
+      ? [...RELATION_OPTIONS, relation]
+      : [...RELATION_OPTIONS];
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!personName.trim()) {
@@ -48,16 +54,20 @@ export function EntryForm({
       return;
     }
     setError("");
-    await onSubmit({
-      person_name: personName.trim(),
-      amount: amountNum,
-      relation,
-      note,
-      entry_date: entryDate,
-      gift_returned: giftReturned,
-      return_amount: giftReturned && returnAmount ? Number(returnAmount) : null,
-      return_note: returnNote,
-    });
+    try {
+      await onSubmit({
+        person_name: personName.trim(),
+        amount: amountNum,
+        relation,
+        note,
+        entry_date: entryDate,
+        gift_returned: giftReturned,
+        return_amount: giftReturned && returnAmount ? Number(returnAmount) : null,
+        return_note: returnNote,
+      });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "保存失败");
+    }
   }
 
   return (
@@ -102,7 +112,7 @@ export function EntryForm({
           value={relation}
           onChange={(e) => setRelation(e.target.value)}
         >
-          {RELATION_OPTIONS.map((r) => (
+          {relationOptions.map((r) => (
             <option key={r} value={r}>
               {r}
             </option>

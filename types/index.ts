@@ -9,15 +9,24 @@ export const LEDGER_TYPES = [
 
 export type LedgerType = (typeof LEDGER_TYPES)[number];
 
+/** 礼金本封面色：偏纸质喜庆/典雅，饱和适中、彼此区分明显 */
 export const LEDGER_COLORS = [
-  "#c45c26",
-  "#1f6f5b",
-  "#2f5d8a",
-  "#8a3d5b",
-  "#6b5b2e",
-  "#3d5a80",
-  "#7a4e2d",
-  "#4a5568",
+  "#c45c26", // 柿红
+  "#e07a3d", // 琥珀
+  "#b33b2e", // 朱砂
+  "#9c2f4a", // 酒红
+  "#c26b8a", // 藕粉
+  "#0d5c4d", // 墨绿（品牌色）
+  "#2a8f6f", // 青瓷
+  "#4f8f6a", // 松绿
+  "#3d6b8a", // 青灰蓝
+  "#4a7ab5", // 霁蓝
+  "#5b6fa8", // 靛蓝
+  "#6b5b95", // 黛紫
+  "#8b6b4a", // 茶褐
+  "#a8895a", // 香槟金
+  "#6e7a6a", // 苔灰
+  "#4a5560", // 墨灰
 ] as const;
 
 export const RELATION_OPTIONS = [

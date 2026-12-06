@@ -1,14 +1,30 @@
 import type { Metadata, Viewport } from "next";
+import { Noto_Sans_SC, Noto_Serif_SC } from "next/font/google";
 import "./globals.css";
 
+const sans = Noto_Sans_SC({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-sans",
+  display: "swap",
+});
+
+const display = Noto_Serif_SC({
+  subsets: ["latin"],
+  weight: ["600", "700"],
+  variable: "--font-display",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
-  title: "Tally 宴席礼金本",
-  description: "网页端宴席礼金记账，支持多礼金本、搜索、统计与导出；可安装到手机主屏幕",
-  applicationName: "Tally礼金本",
+  title: "礼金本",
+  description:
+    "礼金本：支持多礼金本、搜索、统计图表与 Excel 导入导出；可安装到手机主屏幕",
+  applicationName: "礼金本",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "Tally礼金本",
+    title: "礼金本",
   },
   formatDetection: {
     telephone: false,
@@ -23,7 +39,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#9a3412",
+  themeColor: "#0d5c4d",
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
@@ -36,7 +52,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="zh-CN">
+    <html lang="zh-CN" className={`${sans.variable} ${display.variable}`}>
       <body>{children}</body>
     </html>
   );

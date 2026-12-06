@@ -1,16 +1,18 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #f3efe6;
-  --bg-elevated: #fffdf8;
-  --ink: #1c1914;
-  --muted: #6b6458;
-  --line: #ddd4c4;
-  --accent: #9a3412;
-  --accent-soft: #f3e0d4;
+  --bg: #e8eee9;
+  --bg-elevated: #f7faf7;
+  --ink: #14201c;
+  --muted: #5c6b64;
+  --line: #c9d5ce;
+  --accent: #0d5c4d;
+  --accent-soft: #d7ebe4;
+  --accent-2: #c45c26;
   --ok: #166534;
-  --danger: #b91c1c;
-  --shadow: 0 10px 30px rgba(28, 25, 20, 0.08);
+  --danger: #b42318;
+  --shadow: 0 12px 40px rgba(20, 32, 28, 0.08);
+  --radius: 18px;
 }
 
 * {
@@ -25,12 +27,20 @@ body {
 }
 
 body {
-  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-family: var(--font-sans), "PingFang SC", "Microsoft YaHei", sans-serif;
   color: var(--ink);
   background:
-    radial-gradient(1200px 600px at 10% -10%, #f8e7d4 0%, transparent 55%),
-    radial-gradient(900px 500px at 100% 0%, #e7efe8 0%, transparent 50%),
-    var(--bg);
+    radial-gradient(900px 480px at 0% -10%, rgba(13, 92, 77, 0.12), transparent 55%),
+    radial-gradient(700px 420px at 100% 0%, rgba(196, 92, 38, 0.1), transparent 50%),
+    linear-gradient(180deg, #f2f6f3 0%, var(--bg) 40%, #e3ebe6 100%);
+  letter-spacing: 0.01em;
+}
+
+h1,
+h2,
+.brand-mark {
+  font-family: var(--font-display), "Noto Serif SC", serif;
+  letter-spacing: -0.02em;
 }
 
 a {
@@ -46,16 +56,17 @@ textarea {
 }
 
 .app-shell {
-  width: min(960px, calc(100% - 2rem));
+  width: min(980px, calc(100% - 1.5rem));
   margin: 0 auto;
-  padding: 1.25rem 0 3rem;
+  padding: 1rem 0 3.5rem;
 }
 
 .card {
-  background: var(--bg-elevated);
-  border: 1px solid var(--line);
-  border-radius: 16px;
+  background: color-mix(in srgb, var(--bg-elevated) 92%, white);
+  border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+  border-radius: var(--radius);
   box-shadow: var(--shadow);
+  backdrop-filter: blur(8px);
 }
 
 .btn {
@@ -63,12 +74,17 @@ textarea {
   align-items: center;
   justify-content: center;
   gap: 0.35rem;
-  border-radius: 10px;
+  border-radius: 12px;
   border: 1px solid transparent;
-  padding: 0.55rem 0.9rem;
+  padding: 0.55rem 1rem;
   cursor: pointer;
-  transition: 0.15s ease;
+  transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
   white-space: nowrap;
+  font-size: 0.92rem;
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
 }
 
 .btn:disabled {
@@ -78,37 +94,38 @@ textarea {
 
 .btn-primary {
   background: var(--accent);
-  color: #fff;
+  color: #f7fffb;
 }
 
 .btn-primary:hover:not(:disabled) {
-  filter: brightness(1.05);
+  background: #0a4a3e;
 }
 
 .btn-ghost {
-  background: transparent;
+  background: rgba(255, 255, 255, 0.55);
   border-color: var(--line);
   color: var(--ink);
 }
 
 .btn-ghost:hover:not(:disabled) {
-  background: #f7f1e7;
+  background: #fff;
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
 }
 
 .btn-danger {
   background: #fff;
-  border-color: #f1c0c0;
+  border-color: #f0c2bd;
   color: var(--danger);
 }
 
 .field {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 0.4rem;
 }
 
 .field label {
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   color: var(--muted);
 }
 
@@ -116,14 +133,23 @@ textarea {
 .field select,
 .field textarea {
   border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 0.65rem 0.75rem;
+  border-radius: 12px;
+  padding: 0.7rem 0.85rem;
   background: #fff;
   color: var(--ink);
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+  box-shadow: 0 0 0 3px rgba(13, 92, 77, 0.12);
 }
 
 .field textarea {
-  min-height: 80px;
+  min-height: 84px;
   resize: vertical;
 }
 
@@ -135,28 +161,30 @@ textarea {
   display: inline-flex;
   align-items: center;
   border-radius: 999px;
-  padding: 0.15rem 0.55rem;
-  font-size: 0.75rem;
+  padding: 0.18rem 0.6rem;
+  font-size: 0.72rem;
   background: var(--accent-soft);
   color: var(--accent);
+  font-weight: 600;
 }
 
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(28, 25, 20, 0.45);
+  background: rgba(14, 28, 24, 0.48);
   display: grid;
   place-items: center;
   padding: 1rem;
   z-index: 50;
+  backdrop-filter: blur(3px);
 }
 
 .modal {
-  width: min(520px, 100%);
-  max-height: min(90vh, 840px);
+  width: min(540px, 100%);
+  max-height: min(90vh, 860px);
   overflow: auto;
   background: var(--bg-elevated);
-  border-radius: 16px;
+  border-radius: 20px;
   border: 1px solid var(--line);
   box-shadow: var(--shadow);
   padding: 1.25rem;
@@ -165,11 +193,107 @@ textarea {
 .stat-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
+  gap: 0.85rem;
+}
+
+.nav-shell {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 1.35rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 16px;
+  background: rgba(247, 250, 247, 0.78);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+
+.nav-shell .brand-mark {
+  margin: 0 0.35rem 0 0.55rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.chart-panel {
+  padding: 1.1rem 1.15rem 0.85rem;
+}
+
+.chart-title {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+.chart-tooltip {
+  background: rgba(247, 250, 247, 0.96);
+  border: 1px solid #c9d5ce;
+  border-radius: 12px;
+  padding: 0.65rem 0.8rem;
+  box-shadow: 0 10px 28px rgba(20, 32, 28, 0.12);
+  backdrop-filter: blur(6px);
+}
+
+.help-mark {
+  background: #d7ebe4;
+  color: var(--accent);
+  padding: 0 0.15em;
+  border-radius: 4px;
+}
+
+.ledger-stripe {
+  height: 4px;
+  width: 100%;
+  border-radius: 999px;
+}
+
+.import-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+  min-width: 760px;
+}
+
+.import-table th,
+.import-table td {
+  padding: 0.55rem 0.65rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.import-table thead th {
+  position: sticky;
+  top: 0;
+  background: #eef5f1;
+  font-weight: 650;
+  z-index: 1;
+}
+
+.import-table .row-warn {
+  background: #fffbeb;
+}
+
+.import-table .row-error {
+  background: #fff1f1;
+}
+
+.import-table .msg-cell {
+  color: var(--muted);
+  max-width: 220px;
+}
+
+.import-table-wrap {
+  max-height: 420px;
 }
 
 @media (min-width: 720px) {
   .stat-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .app-shell {
+    padding-top: 1.5rem;
   }
 }

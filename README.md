@@ -27,7 +27,7 @@ npm run dev
 - Next.js 15 + TypeScript + Tailwind  
 - Dexie（IndexedDB）+ Web Crypto  
 - `@ducanh2912/next-pwa`（Service Worker）  
-- pinyin-pro、xlsx、jspdf  
+- pinyin-pro、xlsx、recharts 
 
 ## 实现进度
 

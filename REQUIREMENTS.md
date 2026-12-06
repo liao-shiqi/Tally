@@ -17,7 +17,7 @@
 5. **排序展示**：本内按拼音首字母 A–Z 分组；无法识别归入 `#`。
 6. **搜索**：本内模糊搜姓名；全局跨本模糊搜姓名，结果可进入对应本。
 7. **统计**：单本统计；全部账本汇总统计。
-8. **导出**：单本或全部导出 PDF、Excel。
+8. **导出**：单本或全部导出 Excel（支持模板下载与校验导入）。
 9. **本地存储与备份**：IndexedDB 持久化；JSON 备份下载与确认后全量恢复。
 
 ## 技术栈
@@ -29,7 +29,6 @@
 | 存储/认证 | IndexedDB（Dexie）+ Web Crypto PBKDF2 |
 | 拼音 | pinyin-pro |
 | Excel | SheetJS（xlsx） |
-| PDF | jspdf + jspdf-autotable |
 | PWA | `@ducanh2912/next-pwa` + Web App Manifest |
 | 包管理 | npm |
 

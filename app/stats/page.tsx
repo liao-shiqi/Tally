@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AppNav } from "@/components/AppNav";
+import { StatsCharts } from "@/components/StatsCharts";
 import { ColorDot, EmptyState, PageHeader, StatCards } from "@/components/ui";
 import { fetchEntries, fetchLedgers, getSessionUser } from "@/lib/api";
-import { exportAllExcel, exportEntriesPdf } from "@/lib/export";
+import { exportAllExcel } from "@/lib/export";
 import { computeStats, formatMoney } from "@/lib/format";
 import type { Entry, Ledger } from "@/types";
 
@@ -42,33 +43,31 @@ export default function StatsPage() {
     });
   }, [ledgers, entries]);
 
+  const ledgerBars = useMemo(
+    () =>
+      perLedger.map(({ ledger, stats }) => ({
+        name: ledger.name,
+        amount: stats.totalAmount,
+        color: ledger.color,
+      })),
+    [perLedger]
+  );
+
   return (
     <main className="app-shell">
       <AppNav />
       <PageHeader
         title="全部统计"
-        subtitle="汇总所有礼金本的金额与回礼情况"
+        subtitle="金额分布一目了然，可导出 Excel；模板导入请到「导入」页"
         actions={
-          <>
-            <button
-              type="button"
-              className="btn btn-ghost"
-              onClick={() => exportAllExcel(ledgers, entries)}
-              disabled={!entries.length}
-            >
-              导出全部 Excel
-            </button>
-            <button
-              type="button"
-              className="btn btn-ghost"
-              onClick={() =>
-                exportEntriesPdf("全部礼金本.pdf", "全部礼金本汇总", entries)
-              }
-              disabled={!entries.length}
-            >
-              导出全部 PDF
-            </button>
-          </>
+          <button
+            type="button"
+            className="btn btn-ghost"
+            onClick={() => exportAllExcel(ledgers, entries)}
+            disabled={!entries.length}
+          >
+            导出 Excel
+          </button>
         }
       />
 
@@ -91,6 +90,8 @@ export default function StatsPage() {
             ]}
           />
 
+          <StatsCharts ledgerBars={ledgerBars} />
+
           {perLedger.length === 0 ? (
             <EmptyState text="暂无礼金本" />
           ) : (
@@ -99,17 +100,23 @@ export default function StatsPage() {
                 <Link
                   key={ledger.id}
                   href={`/ledgers/${ledger.id}`}
-                  className="card block p-4"
+                  className="card block overflow-hidden transition hover:-translate-y-0.5"
                 >
-                  <div className="flex flex-wrap items-center gap-2">
-                    <ColorDot color={ledger.color} />
-                    <strong>{ledger.name}</strong>
-                    <span className="chip">{ledger.type_tag}</span>
+                  <div
+                    className="ledger-stripe"
+                    style={{ background: ledger.color }}
+                  />
+                  <div className="p-4">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <ColorDot color={ledger.color} />
+                      <strong>{ledger.name}</strong>
+                      <span className="chip">{ledger.type_tag}</span>
+                    </div>
+                    <p className="muted mt-2 mb-0 text-sm">
+                      {stats.totalCount} 笔 · {formatMoney(stats.totalAmount)} · 未回礼{" "}
+                      {stats.pendingCount}
+                    </p>
                   </div>
-                  <p className="muted mt-2 mb-0 text-sm">
-                    {stats.totalCount} 笔 · {formatMoney(stats.totalAmount)} · 未回礼{" "}
-                    {stats.pendingCount}
-                  </p>
                 </Link>
               ))}
             </div>

@@ -38,7 +38,7 @@ export default function LoginPage() {
       <div className="mx-auto w-full max-w-md">
         <InstallHint />
         <div className="card p-6">
-        <h1 className="mt-0 mb-1 text-2xl font-semibold">登录 Tally</h1>
+        <h1 className="mt-0 mb-1 text-2xl font-semibold">登录礼金本</h1>
         <p className="muted mt-0 mb-5 text-sm">
           纯本地版：账号与礼金数据保存在本浏览器
         </p>
